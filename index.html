@@ -4853,7 +4853,39 @@ async function xenoLeapFx(h, m, t, x0, y0, onHit) { m._away = 1; sfx('poison'); 
   m._away = 0; }
 </script>
 <script>// Character Info: a four-sentence profile of every hero, shown from the party screen (right-click a hero → Info)
+function guideLines(lines) {
+  return lines.map(([label, body]) =>
+    `<div style="margin-bottom:6px"><b style="color:#f2d16b">${label}</b> · ${body}</div>`
+  ).join('');
+}
 const CINFO = {
+  magnetknight: guideLines([
+    ['Choose your sign', 'Use Switch Polarity before acting. It costs no MP or turn. Red + boosts attack. Blue - protects Magnus. Your sign stays until you switch or a new wave begins.'],
+    ['Charge a foe', 'Lodestone and Magnetic Well apply - after hitting. Arc Clamp and Repulsion apply +. A new sign replaces the old one. No sign means neutral. Slow is separate.'],
+    ['Opposites attract', 'Stay + after Lodestone marks a foe -. Magnus now hits it 20% harder on top of his stance bonus. It gives Magnus twice the usual targeting weight. Iron Core still forces Taunt.'],
+    ['Matching signs repel', 'Switch to - against that same foe. Its hits now deal 15% less damage to everyone. Magnus also gets a 20% base chance to Stun it for one turn on the first hit of each attack. Bosses resist Stun.'],
+    ['Reverse the field', 'Pole Reversal swaps every enemy + and - before its strike. Neutral foes and Magnus keep their signs. Use it on a matching foe to turn Repulsion into Attraction immediately.']
+  ]),
+  piratequeen: guideLines([
+    ['Pick a target', 'Parrot Scout marks one foe. Black Flag can mark several. Your whole party hits marked foes 25% harder, but only Odessa gets MP back.'],
+    ['Count the hits', 'Each hit Odessa lands on an already marked foe restores 2 MP. Twin Pistols can return 4 MP. Pieces of Eight costs 24 MP and returns 16 if all eight shots hit the marked foe.'],
+    ['Fight a crowd', 'After Black Flag, use Royal Broadside. Both salvos can earn MP from each marked foe. Three marked foes hit twice return 12 MP.']
+  ]),
+  reaper: guideLines([
+    ['Wear them down', 'Try Hooked Edge on one foe or Crimson Moon on a group. Bleed helps bring enemies down to 35% HP, but any source of damage can get them there.'],
+    ['Watch the threshold', 'At 35% HP or less, Raven hits that foe 35% harder. Each hit checks separately. If the first cut of Ghost Waltz crosses the threshold, the next two get the bonus.'],
+    ['Finish or recover', 'Use Final Toll for a higher chance of a critical hit. It can still leave a foe alive. If Raven needs HP, Soul Sip drains 50% of its damage from one foe and Soul Harvest drains 25% across the group.']
+  ]),
+  dreamweaver: guideLines([
+    ['Set up a dream', 'Dream Dust can put one foe to Sleep. Try Sandman for group Sleep or Butterfly Haze for Confusion. Check which foes actually received the effect.'],
+    ['Choose a target', 'Lyra hits a sleeping or confused foe 40% harder, even if an ally applied the effect. Both together still give 40%. Use Endless Night for damage or Dream Eater to heal while attacking.'],
+    ['Keep allies alive', 'Dream Eater gives half its damage as HP to the living ally with the lowest percentage of HP, including Lyra herself. Use Moonlit Rest when several allies need healing.']
+  ]),
+  runemaster: guideLines([
+    ['Start a chain', 'The first elemental attack each wave sets the element. Switch elements on the next attack for 25% extra damage on every hit and every target.'],
+    ['Try this sequence', 'Rune of Ash sets Fire. Rune of Rime switches to Ice and gets the bonus. Forked Sigil switches to Thunder, so both bolts get the bonus. Another Thunder spell gets no bonus.'],
+    ['Plan a defensive turn', 'Ward Script leaves the previous element in place. After Fire, you can cast Ward Script and still get the bonus from Ice. Each switch grants the same 25%, and the chain resets next wave.']
+  ]),
   kael: "Kael is the Vanguard, a sword-and-shield frontliner who mixes tanking with heavy cleaves. His Valor passive makes him hit 12% harder while he stays above half HP, so he rewards being kept healthy. Whirlwind, Dragonfang Rush and Meteor Cleave give him strong single-target and sweeping damage. Iron Will and Retaliate let him harden up and punish anything that dares to hit him, and Cleave makes an ally's single-target hits splash into the foes beside the target. Overkill sends leftover damage from his kills into the next foe.",
   paladin: "Aurelia is the Paladin, a holy tank who can hold the line and heal the party at the same time. Bulwark cuts all damage she takes by 10%, and Guardian draws every foe's attacks while raising her defenses. She carries real healing in Heal and Holy Light, Lay on Hands brings a fallen ally back cleansed, and Sacred Shield covers big incoming hits. Judgment, Smite and Consecrate let her deal holy damage and strip enemy DEF when the party is safe.",
   darkknight: "Malric is the Dark Knight, a tank who grows deadlier the closer he gets to death. Hatred adds 20% damage below half HP and makes his drains heal more, so he thrives on riding the edge. Soul Eater, Siphon Strike and Eclipse Blade keep him alive by drinking life from his foes. Dread Taunt and Shadow Guard let him pull every attack onto himself and counter them, Cleave makes single-target hits splash to the foes beside the target, and Overkill carries leftover damage from his kills into the next foe.",
@@ -7776,19 +7808,19 @@ CLASSES.push({ id: 'abomination', name: 'Garroch', cls: 'Abomination', role: 'Ho
     id:'magnetknight', name:'Magnus', cls:'Magnet Knight', role:'Tank · Polarity', tank:1,
     wf:'blade', af:'heavy', of:'shield', look:look('magnetknight'),
     b:{hp:148,mp:42,atk:18,mag:8,def:17,res:10,spd:9,crit:5,eva:3},
-    desc:'Draw fire with Iron Core. Anchor enemies with Slow before unleashing a magnetic shockwave.',
-    passive:'Attraction: slowed enemies deal 20% less damage to Magnus and take 20% more from him.',
+    desc:'Charge enemies and switch polarity for free. Opposites attract, matching signs repel.',
+    passive:'Polarity: + gives Magnus 15% more hit damage. In - he takes 15% less hit damage. Starts each wave in +.',
     sk:[
-      S('Lodestone',5,{p:1.35,st:[['slw',.9,3]],d:'Pin one foe with magnetic force. Likely to Slow.'}),
+      S('Lodestone',5,{charge:-1,p:1.35,st:[['slw',.9,3]],d:'After the hit, mark one foe negative (-). May also Slow.'}),
       S('Iron Core',7,{k:'buff',t:'self',st:[['tnt',1,3],['defU',1,3]],d:'Taunt foes and raise DEF.'}),
-      S('Repulsion',9,{p:.95,aoe:1,e:'thunder',d:'Blast every foe with a thunder pulse.'}),
+      S('Repulsion',9,{charge:1,p:.95,aoe:1,e:'thunder',d:'Thunder hits all foes, then marks those hit positive (+).'}),
       S('Scrap Hammer',10,{p:1.75,st:[['defD',.8,3]],d:'Crush armor and potentially lower DEF.'}),
       S('Flux Shield',12,{k:'buff',t:'allies',st:[['bar',1,2]],d:'Reduce incoming party damage.'}),
-      S('Magnetic Well',14,{anim:'slam',aoe:1,p:.8,st:[['slw',.8,3]],d:'Weigh down every foe. Likely to Slow.'}),
-      S('Arc Clamp',13,{p:1.9,e:'thunder',st:[['stn',.4,1]],d:'Shock one enemy with a chance to Stun.'}),
+      S('Magnetic Well',14,{charge:-1,anim:'slam',aoe:1,p:.8,st:[['slw',.8,3]],d:'Apply - to every foe hit. Each may also be Slowed.'}),
+      S('Arc Clamp',13,{charge:1,p:1.9,e:'thunder',st:[['stn',.4,1]],d:'Shock one foe, then apply + on hit. May also Stun.'}),
       S('Twin Poles',15,{p:1.15,h:2,pierce:.4,d:'Two blows ignore 40% of DEF.'}),
       S('Iron Tempest',19,{p:.55,h:3,aoe:1,d:'Hurl three waves of scrap at all foes.'}),
-      S('Pole Reversal',22,{p:3.1,e:'thunder',pierce:.5,d:'Thunder slam ignores half of one enemy’s DEF.'})
+      S('Pole Reversal',22,{reversePoles:true,p:3.1,e:'thunder',pierce:.5,d:'Flip all charged foes before striking one with Thunder. Ignores 50% DEF. Uncharged foes stay neutral.'})
     ]
   },{
     id:'piratequeen',name:'Odessa',cls:'Pirate Queen',role:'Marks · Volley',
@@ -9335,6 +9367,41 @@ function upText(h, s, r, cur) {
 }
 // SPD edge (heroes): being faster than the foe in the exchange adds dodge and crit, +1% for every 3% of extra SPD, up to +12% each
 function spdEdge(a0, b0) { if (!a0 || !b0 || !a0.base || !b0.base) return 0; const x = stat(a0, 'spd'), y = Math.max(1, stat(b0, 'spd')); return Math.max(0, Math.min(12, (x / y - 1) * 100 / 3)); }
+
+function magnet(a){return a && a.isHero && a.cid==='magnetknight'}
+function poleOf(a){return magnet(a)?(a.pole||1):a.pole||0}
+function poleText(a){return poleOf(a)>0?'+ Positive':'- Negative'}
+function poleColor(a){return poleOf(a)>0?'#ff6976':'#67caff'}
+function setPole(a,p){
+  if(poleOf(a)===p)return;
+  a.pole=p;
+  if(!TURBO)floatText(poleText(a).toUpperCase(),a.x,headY(a)-16,poleColor(a));
+}
+function poleMultiplier(u,t){
+  if(magnet(u)&&!t.isHero){
+    return (poleOf(u)>0?1.15:1)*(t.pole===-poleOf(u)?1.2:1);
+  }
+  if(!u.isHero&&t.isHero){
+    const repelled=u.pole&&heroes.some(h=>magnet(h)&&alive(h)&&poleOf(h)===u.pole);
+    return (magnet(t)&&poleOf(t)<0?.85:1)*(repelled?.85:1);
+  }
+  return 1;
+}
+function drawPole(a){
+  if(!poleOf(a)||a.hp<=0||a.alpha<.5)return;
+  const x=Math.min(W-6,Math.max(5,Math.round(a.x+12))), y=Math.round(a.y-4);
+  g.save(); g.fillStyle='#130f24'; g.fillRect(x-5,y-5,11,11);
+  g.fillStyle=poleColor(a);g.fillRect(x-4,y-4,9,9);
+  g.fillStyle='#100d20';g.fillRect(x-3,y-1,7,3);
+  if(poleOf(a)>0)g.fillRect(x-1,y-3,3,7);
+  g.restore();
+}
+function autoPole(h){
+  const foes=enemies.filter(alive);
+  const priority=foes.find(e=>e.boss)||foes.slice().sort((a,b)=>b.hp-a.hp)[0];
+  const guard=h.ai==='support'||(h.ai!=='offense'&&h.hp<h.maxHp*.45);
+  setPole(h,guard?-1:priority?.pole===1?-1:1);
+}
 function hitCalc(u, t, a, e) {
   if (a.k === 'dmg' && !a.fixed && !a.sure) {
     let ev = t.isHero ? ((t.cid === 'ninja' || t.cid === 'thief' || t.cid === 'dancer' || t.cid === 'assassin') ? evaOf(t) : (t.st.evaU ? 30 : 0)) + (t.st.psiF ? 20 : 0) + spdEdge(t, u) : 0; if (u.st.bld) ev += 35; if (a.s === 'mag') ev *= .3; if (t.isHero) ev += trk(t, 'dodge') * 100;
@@ -9356,8 +9423,7 @@ function hitCalc(u, t, a, e) {
   if (t.isHero && t.st && t.st.eshd && e) d *= .6;
   if (t.st && t.st.toad) d *= 1.3;
   if (t.st && t.st.mrkd) d *= 1.25;
-  if (u.cid === 'magnetknight' && t.st.slw) d *= 1.2;
-  if (t.cid === 'magnetknight' && u.st.slw) d *= .8;
+  d *= poleMultiplier(u,t);
   if (u.cid === 'reaper' && t.hp <= .35 * t.maxHp) d *= 1.35;
   if (u.cid === 'dreamweaver' && (t.st.slp || t.st.cnf)) d *= 1.4;
   if (u.cid === 'runemaster' && e && u.lastRune && e !== u.lastRune) d *= 1.25;
@@ -9627,6 +9693,11 @@ function applyHit(u, a, t, i) {
     if (a.instaKill && t.hp > 0 && !t.boss && !t.final && Math.random() < ikOf(u, a)) { floatText('INSTANT KILL', t.x, headY(t) - 16, '#ff3040'); if (!TURBO) { flashScreen('#ffffff', .3); burst(t.x, midY(t), 24, ['#ffffff', '#ff8090', '#c01028'], 120, .5); }  damage(t, t.hp, true); }
     if (e === 'fire' && t.st.frz) { delete t.st.frz; floatText('THAWED', t.x, headY(t) - 18, '#ffb060'); }
     if (a.mpBurn) { if (t.maxMp > 0) { const m = Math.round(t.maxMp * a.mpBurn); t.mp = Math.max(0, (t.mp || 0) - m); floatText('-' + m + ' MP', t.x, headY(t) - 18, '#9fd8ff'); } else addStatus(t, 'magD', 3, 1, null, true); }
+    if (magnet(u) && !t.isHero && alive(t)) {
+      // Resolve the hit against the old charge before replacing it.
+      if (!i && t.pole===poleOf(u)) addStatus(t,'stn',1,.20,u,true);
+      if (a.charge) setPole(t,a.charge);
+    }
     applyAil(u, a, t); postHit(u, a, t, r);
     if (t.isHero && t.hp > 0 && u.hp > 0 && a.s !== 'mag') { const cc = (t.cid === 'ninja' ? .2 : 0) + (t.cid === 'paravir' ? .2 : 0) + (t.form === 'bear' ? .3 : 0) + (t.st.ctr ? .4 : 0); if (cc && Math.random() < cc) counterQ.push({ t, u }); }
     if (a.drain && u.hp > 0 && a.drainAlly) { const al = friendsOf(u).filter(f => f.hp > 0).sort((p, q) => p.hp / p.maxHp - q.hp / q.maxHp)[0] || u; healUnit(al, r.d * a.drain * (u.cid === 'enchantress' ? 1.25 : 1)); if (!TURBO) fxHeal(al); if (u.cid === 'enchantress') addStatus(al, 'mpr', 3, 1, u); }
@@ -9673,6 +9744,7 @@ async function execCore(u, a, tg) { if (a.e === 'terrain') a = Object.assign({},
   say(a.n === 'Attack' ? u.name + ' attacks!' : u.name + ' — ' + a.n);
   if (u.isHero && a.mp) { const mt = trk(u, 'metro'); let free = false; if (mt) { u._metro = (u._metro || 0) + 1; if (u._metro >= mt) { u._metro = 0; free = true; floatText('FREE CAST', u.x, headY(u) - 14, '#9fd8ff'); } }
     if (!free) { if (trk(u, 'bloodprice')) { const hc = 2 * mpCost(u, a, 1); u.hp = Math.max(1, u.hp - hc); floatText('-' + hc + ' HP', u.x, headY(u) - 8, '#ff5070'); } else u.mp = Math.max(0, u.mp - mpCost(u, a)); } refreshUI(); }
+  if (magnet(u) && a.reversePoles) for (const foe of enemies) { if (alive(foe) && foe.pole) setPole(foe,-foe.pole); }
   if (u.isHero && a.pud) { state.puddles = (state.puddles || []).filter(p => p.k !== a.pud); state.puddles.push({ k: a.pud, t: 4 + (rankOf(u, a) - 1) + (trkAny('flask') ? 2 : 0), r: rankOf(u, a) }); floatText(PUD[a.pud].n.toUpperCase(), W / 3, 60, PUD[a.pud].c[0]); }
   if (u.isHero && u.cid === 'gunner') { const am = ammoOf(u);
     if (a.ammo && Math.random() < trk(u, 'magazine')) floatText('FREE AMMO', u.x, headY(u) - 14, '#ffd060'); else if (a.ammo) { am[a.ammo[0]] = Math.max(0, am[a.ammo[0]] - a.ammo[1]);
@@ -9951,7 +10023,7 @@ function resolveTargets(u, a, chosen) {
 function pickFoe(u, foes) {
   if (!u.isHero) {
     const tn = foes.filter(f => f.st.tnt && f.hp > 0); if (tn.length) return pick(tn);
-    const SW = [40, 30, 20, 10]; let tot = 0; const ws = foes.map(f => { const w = SW[heroes.indexOf(f)] || 10; tot += w; return w; });
+    const SW = [40, 30, 20, 10]; let tot = 0; const ws = foes.map(f => { const w = (SW[heroes.indexOf(f)] || 10) * (magnet(f) && u.pole===-poleOf(f) ? 2 : 1); tot += w; return w; });
     let r = Math.random() * tot; for (let i = 0; i < foes.length; i++) { r -= ws[i]; if (r <= 0) return foes[i]; } return foes[0];
   }
   return pick(foes);
@@ -10106,7 +10178,7 @@ async function battle(w) {
   enemies = RW ? RW.map(([d, k, i]) => makeEnemy(d, w, k, i)) : genWave(w); enemies.forEach((e, i) => e.slot = i);
   if (BSNAP && BSNAP.w === w) BSNAP.list = enemies.map((e, i) => [e.def, e.boss ? 'boss' : e.elite ? 'elite' : 'normal', i]);
   battleStats = { gold: 0 };
-  heroes.forEach(h => { h.cds = h.form === 'beast' ? { Transform: 99 } : {}; if ((w - 1) % 5 === 0) h.stk = 0; h.wtk = 0; h.lastRune = null; h._freeShift = 0; if (h.cid === 'alien') { h.dna = 1; h.apexB = 0; } });
+  heroes.forEach(h => { h.cds = h.form === 'beast' ? { Transform: 99 } : {}; if ((w - 1) % 5 === 0) h.stk = 0; h.wtk = 0; h.lastRune = null; if(magnet(h))h.pole=1; h._freeShift = 0; if (h.cid === 'alien') { h.dna = 1; h.apexB = 0; } });
   heroes.forEach((h, i) => { h.x = h.hx = HSLOT[i][0]; h.y = h.hy = HSLOT[i][1]; h.face = -1; h.st = h.st || {}; delete h.st.grd; h.form = h.hp > 0 ? (h.form || 'human') : 'human'; if (h.form === 'tree') h.st.tnt = 99; else if (h.st.tnt > 20) delete h.st.tnt; if (h.form === 'dragon' && !h.st.drg) h.form = 'human'; h.sc = h.form === 'dragon' ? .62 : HSC; h.phxUsed = 0; h.acted = 0; h._ars = 0; h._lastW = null; h._pat = 0; h._twin = 0; h._metro = 0; h._brand = 0; h._lb = 0; if (h.hp > 0) { const gv = trk(h, 'gild'); if (gv) { h.shield = Math.max(h.shield || 0, Math.round(h.maxHp * gv)); h.st.bshd = Math.max(h.st.bshd || 0, 3); } const dr = trkAny('drum'); if (dr) h.st.spdU = Math.max(h.st.spdU || 0, dr + 1); } { const dc = trk(h, 'dawn'); if (dc && h.hp > 0) { h.st.atkU = Math.max(h.st.atkU || 0, dc); h.st.magU = Math.max(h.st.magU || 0, dc); } } if (h.cid === 'timemage' && h.hp > 0) h.st.spdU = Math.max(h.st.spdU || 0, 3); if (h.cid === 'spiritualist' && h.hp > 0) h.st.rgn = Math.max(h.st.rgn || 0, 3); if (h.hp <= 0) h.mins = []; h.oy = 0; h.kx = 0; h.alpha = 1; setPose(h, h.hp > 0 ? 'idle' : 'ko'); });
   showBattleUI(true); updateHUD(); mosaic = 16;
   enemies.forEach(e => e.alpha = 0);
@@ -10273,7 +10345,7 @@ function aiDruid(h) {
 }
 // Auto Battle skill control (set in the skill store): 'off' skills are never used by the AI, 'pref' skills are favoured
 let AI_H = null;
-function aiHero(h) { AI_H = h; let r; try { r = aiHero0(h); } finally { AI_H = null; } const f = aiFav(h, r); return f || r; }
+function aiHero(h) { if(magnet(h))autoPole(h); AI_H = h; let r; try { r = aiHero0(h); } finally { AI_H = null; } const f = aiFav(h, r); return f || r; }
 function aiFav(h, r) {
   if (!h.aiSk || !enemies.some(alive)) return null;
   if (r && (r.item || (r.a && (r.a.k === 'revive' || (r.a.k === 'heal' && !(h.aiSk[r.a.idx] === 'pref')))))) return null;   // leave emergencies (revives, heals, items) alone
@@ -10456,7 +10528,7 @@ let pendingContinue = null;
 const tgtHover = it => { targetUnit = it && it.v && it.v.hp != null ? it.v : null; refreshUI(); };
 async function chooseFoe() {
   const foes = enemies.filter(alive);
-  const v = await choose([...foes.map(f => ({ label: f.name, sub: Math.ceil(f.hp / f.maxHp * 100) + '%', v: f, desc: (f.weak.length ? 'Weak: ' + f.weak.join(', ') : '') + (f.resist.length ? '  Resists: ' + f.resist.join(', ') : '') })), { label: 'Back', v: null, back: true }], { title: 'Choose a target', back: true, onHover: tgtHover });
+  const v = await choose([...foes.map(f => ({ label: (f.pole?(f.pole>0?'[+] ':'[-] '):'')+f.name, sub: Math.ceil(f.hp / f.maxHp * 100) + '%', v: f, desc: (f.weak.length ? 'Weak: ' + f.weak.join(', ') : '') + (f.resist.length ? '  Resists: ' + f.resist.join(', ') : '') })), { label: 'Back', v: null, back: true }], { title: 'Choose a target', back: true, onHover: tgtHover });
   targetUnit = null; return v;
 }
 async function chooseAlly(ko) {
@@ -10467,7 +10539,8 @@ async function heroMenu(h) {
   for (;;) {
     if (AUTO && !h.man) return aiHero(h);
     const sk = skillList(h);
-    const cmd = await choose([{ label: 'Attack', v: 'atk' }, { label: 'Skill', v: 'skl', disabled: !sk.length }, { label: 'Defend', v: 'def', desc: 'Halve damage until your next turn; recover a little MP.' }, { label: 'Item', v: 'itm', disabled: !Object.values(state.inv).some(n => n > 0) }, ...(h.cid === 'druid' ? [{ label: 'Shift Form', v: 'shf', desc: 'Change form for free. You still get your action this turn.' }] : [])], { title: h.name + "'s turn" + (h.form !== 'human' ? ' (' + h.form + ' form)' : '') });
+    const cmd = await choose([{ label: 'Attack', v: 'atk' }, { label: 'Skill', v: 'skl', disabled: !sk.length }, { label: 'Defend', v: 'def', desc: 'Halve damage until your next turn; recover a little MP.' }, { label: 'Item', v: 'itm', disabled: !Object.values(state.inv).some(n => n > 0) }, ...(magnet(h)?[{label:'Switch Polarity',v:'pole',sub:poleOf(h)>0?'To -':'To +',desc:poleOf(h)>0?'Free: take 15% less damage. Match - foes to protect allies.':'Free: deal 15% more damage. Attract - foes for extra damage.'}]:[]), ...(h.cid === 'druid' ? [{ label: 'Shift Form', v: 'shf', desc: 'Change form for free. You still get your action this turn.' }] : [])], { title: h.name + "'s turn" + (magnet(h)?'  '+poleText(h):'') + (h.form !== 'human' ? ' (' + h.form + ' form)' : '') });
+    if (cmd === 'pole') { setPole(h,-poleOf(h)); continue; }
     if (cmd === 'atk') { const t = await chooseFoe(); if (!t) continue; return { a: basicAttack(h), t }; }
     if (cmd === 'def') return { def: true };
     if (cmd === 'shf') { const f = await choose([...['human', 'bear', 'tree'].filter(x => x !== h.form).map(x => ({ label: FORM_ACT[x].n, sub: '8 MP' + (h._freeShift ? ' · uses turn' : ' · keeps turn'), v: FORM_ACT[x], desc: FORM_ACT[x].d, disabled: h.mp < 8 })), { label: 'Back', v: null, back: true }], { title: 'Shift form', back: true }); if (!f) continue; return { a: f }; }
@@ -11041,7 +11114,7 @@ function render() {
       rows.forEach((ks, ri) => { const hy = Math.round(headY(a)) - 7 - (rows.length - 1 - ri) * 8; let sx = Math.round(a.x - ks.reduce((s, k) => s + SLBL[k].t.length * 4 + 4, 0) / 2);
         for (const k of ks) { const w2 = SLBL[k].t.length * 4 + 1, bd = BAD.includes(k); g.fillStyle = bd ? '#3a0a22' : OUT; g.fillRect(sx - 1, hy - 1, w2 + 2, 7); g.fillStyle = SLBL[k].c; g.fillRect(sx - 1, hy - 1, w2 + 2, 1); if (bd) g.fillRect(sx - 1, hy + 5, w2 + 2, 1); drawText(SLBL[k].t, sx + w2 / 2, hy, SLBL[k].c); sx += w2 + 4; } });
       if (all.length > 6) drawText('+' + (all.length - 6), Math.round(a.x), Math.round(headY(a)) - 23, '#ffffff');
-      drawStatusFx(a);
+      drawStatusFx(a); drawPole(a);
       if (!a.isHero) drawElemChips(a, Math.max(0, rows.length - 1));
       if (!a.isHero && !a.boss) { const bw = 20, bx = Math.round(a.x - bw / 2), by = Math.round(a.y + 5); g.fillStyle = OUT; g.fillRect(bx - 1, by - 1, bw + 2, 4); g.fillStyle = '#4a0a10'; g.fillRect(bx, by, bw, 2); g.fillStyle = '#ff4a3a'; g.fillRect(bx, by, Math.round(bw * a.hp / a.maxHp), 2); }
     }
